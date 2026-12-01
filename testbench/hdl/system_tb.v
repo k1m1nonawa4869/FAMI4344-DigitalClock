@@ -12,7 +12,7 @@
 //                 - Kịch bản 4 (sys_4): Chế độ TIMER đếm lùi về 0, còi báo, đếm quá giờ âm & Chess Clock.
 //                 - Kịch bản 5 (sys_5): Chế độ ALARM 4 kênh, Snooze +5 phút, Hourly Chime.
 //                 - Kịch bản 6 (sys_6): Chế độ SET chỉnh giờ nhấp nháy 2 Hz, kẹp ngày hợp lệ (năm nhuận Gregorian).
-//                 - Kịch bản 7 (sys_7): Đồng bộ UART NTP ($Z, $T, $Q/$R) và hiệu chỉnh CAL ppm.
+//                 - Kịch bản 7 (sys_7): Đồng bộ giờ cục bộ qua UART ($Z, $T, $Q/$R) và hiệu chỉnh CAL ppm.
 // ============================================================================
 `timescale 1ns/1ps
 module system_tb;
