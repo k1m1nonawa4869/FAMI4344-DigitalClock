@@ -9,7 +9,7 @@
 #                 - Hỗ trợ xuất ảnh tĩnh PNG hoặc ảnh động GIF trực quan hóa toàn bộ quá trình vận hành đồng hồ.
 # ============================================================================
 
-"""Màn hình ảo (gói D7): đọc log của tb/screen_dump.v → in ra terminal hoặc vẽ GIF/PNG.
+"""Màn hình ảo (gói D7): đọc log của testbench/hdl/screen_dump.v → in ra terminal hoặc vẽ GIF/PNG.
 
   python testbench/sim_tools/screen.py work/screen_clock.log              # mỗi ảnh 1 dòng chữ:  t=  1234 ms |   23.59.58
   python testbench/sim_tools/screen.py work/screen_clock.log --big        # vẽ 7 đoạn to bằng ký tự
@@ -57,7 +57,7 @@ def seg_table():
 
 
 def load(path):
-    """Đọc file vết quét chân LED từ tb/screen_dump.v thành danh sách (timestamp_ms, segs)."""
+    """Đọc file vết quét chân LED từ testbench/hdl/screen_dump.v thành danh sách (timestamp_ms, segs)."""
     frames = []
     with open(path, encoding="utf-8") as f:
         for ln in f:

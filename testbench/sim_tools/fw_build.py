@@ -13,7 +13,7 @@
   python testbench/sim_tools/fw_build.py testbench/programs/demo/clock.s work/clock.hex          # asm.py (B1), mặc định từ 03/10
   python testbench/sim_tools/fw_build.py --mars testbench/programs/demo/clock.s work/clock.hex   # MARS 4.5 như trước (bcd qua teq, .org → nop)
 
-Từ 03/10 dùng `tools/asm.py`: cho ra .hex giống MARS từng word với mọi file trong fw/ (tools/test_asm.py B1-2),
+Từ 03/10 dùng `tools/asm.py`: cho ra .hex giống MARS từng word với mọi file trong firmware/ (testbench/sim_tools/test_asm.py B1-2),
 nhanh hơn, không cần Java, có `.lst` và báo lỗi có số dòng.
 """
 import os

@@ -1,6 +1,6 @@
 # ============================================================================
 # HỌC PHẦN:       MI4344 / IT3283 – Kiến trúc Máy tính (HUST - SAMI/SoICT)
-# TÊN CÔNG CỤ:    tools/run_modelsim_g2.py — Tự động hóa kiểm thử CPU Pipeline G2 trên Mentor ModelSim
+# TÊN CÔNG CỤ:    testbench/sim_tools/run_modelsim_g2.py — Tự động hóa kiểm thử CPU Pipeline G2 trên Mentor ModelSim
 # CHUYÊN ĐỀ KTMT: Chương 04: Kiến trúc Pipeline CPU & Công cụ mô phỏng vi mạch (EDA Simulation)
 # VAI TRÒ:        Chạy mô phỏng RTL CPU 5 tầng pipeline trên phần mềm công nghiệp ModelSim và đối chuẩn với Icarus.
 # MÔ TẢ:          - Tự động biên dịch mã nguồn Verilog bằng vlog và chạy kịch bản mô phỏng vsim.
@@ -8,9 +8,9 @@
 #                 - Loại trừ các lỗi tiềm ẩn phụ thuộc vào công cụ mô phỏng (simulator-specific issues).
 # ============================================================================
 
-"""run_modelsim_g2.py — chạy tb/cpu_pipe_tb.v (G2) bằng ModelSim (vlog/vsim) và so trace với Icarus.
+"""run_modelsim_g2.py — chạy testbench/hdl/cpu_pipe_tb.v (G2) bằng ModelSim (vlog/vsim) và so trace với Icarus.
 
-Dùng: python tools/run_modelsim_g2.py [thư_mục_bin_modelsim]
+Dùng: python testbench/sim_tools/run_modelsim_g2.py [thư_mục_bin_modelsim]
 Mặc định: C:/intelFPGA/20.1/modelsim_ase/win32aloem. Cần chạy cosim_iss.py --g2 một lần trước (để có cpu_pipe_tb.vvp).
 Với mỗi chương trình G2: vsim -c và vvp (Icarus) cùng plusargs, so csv + dump từng byte.
 Tên trace: thư mục_tên (cp0 có ở cpu/ và hazard/). Dòng cuối: PASS/FAIL modelsim_g2 n đúng / N.

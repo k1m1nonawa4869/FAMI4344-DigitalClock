@@ -7,6 +7,7 @@
 """Benchmark 1/7: So sánh CPI G1 vs G2, phân rã chu kỳ G2 và Định luật Amdahl."""
 
 import os
+import re
 import sys
 
 import matplotlib.pyplot as plt
@@ -79,7 +80,7 @@ def run_cpi_and_amdahl():
                 "+trace=" + os.path.relpath(sys_csv1, ROOT)]).stdout
     out2 = _sh(["vvp", "-n", sys_g2_vvp, "+imem=" + os.path.relpath(main_hex, ROOT),
                 "+trace=" + os.path.relpath(sys_csv2, ROOT)]).stdout
-    assert "PASS system_tb " in out1 and "PASS system_tb " in out2
+    assert re.search(r"PASS system_tb \d+", out1) and re.search(r"PASS system_tb \d+", out2)
 
     sr1 = cpi.analyse(sys_csv1)
     sr2 = cpi.analyse(sys_csv2)

@@ -1,14 +1,14 @@
 # ============================================================================
 # HỌC PHẦN:       MI4344 / IT3283 – Kiến trúc Máy tính (HUST - SAMI/SoICT)
-# TỆP ĐẦU VÀO:    fw/mmio.inc — Bảng Định Nghĩa Địa Chỉ Vào/Ra Ánh Xạ Bộ Nhớ (MMIO)
+# TỆP ĐẦU VÀO:    firmware/mmio.inc — Bảng Định Nghĩa Địa Chỉ Vào/Ra Ánh Xạ Bộ Nhớ (MMIO)
 # VAI TRÒ:        Định nghĩa các hằng số địa chỉ MMIO chuẩn mực giáo trình Patterson
-#                 (Patterson & Hennessy §B.8), quy chuẩn từ dải địa chỉ 0xFFFF0000.
+#                 (Patterson & Hennessy §B.8), quy chuẩn từ dải địa chỉ 0xFFFFFF00.
 #                 Thay thế hoàn toàn cách viết số nguyên âm quy ước cũ.
 # ============================================================================
 # 1. KIẾN THỨC HÀN LÂM & GIÁO TRÌNH (ACADEMIC FOUNDATIONS):
 #    - Không Gian Địa Chỉ Ngoại Vi (Memory-Mapped I/O Address Space):
 #      Toàn bộ các thanh ghi điều khiển phần cứng của SoC được ánh xạ vào dải
-#      địa chỉ cao nhất của bộ nhớ 32-bit: 0xFFFF0000 .. 0xFFFFFFFF.
+#      địa chỉ cao nhất của bộ nhớ 32-bit: 0xFFFFFF00 .. 0xFFFFFFFF.
 #      Lõi CPU sử dụng các lệnh lw (Load Word) và sw (Store Word) thông thường
 #      để đọc/ghi các thanh ghi ngoại vi.
 #    - Cơ chế Truy Cập 1 Lệnh (Single-Instruction Zero-Base Access):
@@ -26,7 +26,7 @@
 # ----------------------------------------------------------------------------
 # ĐỊA CHỈ GỐC MMIO (MMIO BASE ADDRESS)
 # ----------------------------------------------------------------------------
-        .eqv  MMIO_BASE         0xFFFF0000      # Địa chỉ cơ sở MMIO chuẩn 32-bit
+        .eqv  MMIO_BASE         0xFFFFFF00      # Địa chỉ cơ sở MMIO chuẩn 32-bit (24'hFFFFFFxx)
         .eqv  MMIO_BASE_HI      0xFFFF          # 16-bit cao phục vụ lệnh lui
 
 # ----------------------------------------------------------------------------

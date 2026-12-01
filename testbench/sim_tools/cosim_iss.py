@@ -19,7 +19,7 @@
 
 Mỗi chương trình: asm.py dịch → RTL ghi trace isa-spec §8 → ISS chạy **replay MMIO** theo trace đó
 (lw MMIO, mfc0 Cause, chỗ nhận ngắt lấy từ RTL) → cmp_trace so từng dòng (bỏ cột cycle).
-  - CPU (`tb/cpu_g1_tb.v`, như cosim_mars): thêm so trạng thái cuối (GPR, HI, LO, DMEM, số lệnh) và dòng `# expect`.
+  - CPU (`testbench/hdl/cpu_g1_tb.v`, như cosim_mars): thêm so trạng thái cuối (GPR, HI, LO, DMEM, số lệnh) và dòng `# expect`.
   - SoC: tb có `(fw: …)` chạy với `+trace=`; DMEM ban đầu mà tb ghi (`dut.u_cpu.dmem[i] = …;`) được chép sang ISS.
 Dòng cuối: PASS cosim_iss <n> hoặc FAIL. Biến môi trường như cosim_mars (COSIM_CEDIV, COSIM_TIMEOUT, COSIM_SRC).
 """
@@ -44,7 +44,7 @@ G2 = {"on": False}                            # --g2: lõi pipeline (C7) thay ch
 
 
 def rtl_build_g2():
-    """Biên dịch tb/cpu_pipe_tb.v với src/ (cùng cách cosim_mars.rtl_build)."""
+    """Biên dịch `testbench/hdl/cpu_pipe_tb.v` với `source/` (cùng cách cosim_mars.rtl_build)."""
     vvp = os.path.join(OUT, "cpu_pipe_tb.vvp")
     helpers = [os.path.join("testbench", "hdl", f) for f in os.listdir(os.path.join(ROOT, "testbench", "hdl"))
                if f.endswith(".v") and not f.endswith("_tb.v")]

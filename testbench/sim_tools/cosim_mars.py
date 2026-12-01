@@ -17,7 +17,7 @@
 Với mỗi chương trình:
   1. MARS dịch (CompactTextAtZero) → work/cosim/<tên>.hex; `bcd $rd,$rs` được thay bằng `teq $rs,$rd`
      khi dịch rồi vá lại mã bcd (SPECIAL2 funct 0x10) trong .hex.
-  2. Icarus chạy tb/cpu_g1_tb.v → dump 32 GPR, DMEM, số lệnh; trace isa-spec §8 → work/cosim/<tên>.csv
+  2. Icarus chạy `testbench/hdl/cpu_g1_tb.v` → dump 32 GPR, DMEM, số lệnh; trace isa-spec §8 → work/cosim/<tên>.csv
   3. MARS chạy cùng file (smc, bước giới hạn) → 32 GPR, vùng nhớ, số lệnh (ic).
   4. So: GPR $1..$31, vùng nhớ (mặc định 0x800-0xff8), số lệnh; file `# nomars` chỉ so `# expect`.
 Dòng cuối: PASS cosim_mars <n> hoặc FAIL. Luật viết chương trình: docs/PROJECT_KNOWLEDGE_MAP.md (§5).

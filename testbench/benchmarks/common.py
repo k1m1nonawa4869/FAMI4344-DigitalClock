@@ -77,7 +77,7 @@ def _ensure_msys_path():
 
 
 def _srcs():
-    """Trả về danh sách tệp nguồn Verilog trong `src/`."""
+    """Trả về danh sách tệp nguồn Verilog trong `source/`."""
     return sorted(glob.glob(os.path.join(ROOT, "source", "*.v")))
 
 
