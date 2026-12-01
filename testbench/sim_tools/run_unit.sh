@@ -12,7 +12,7 @@ cd "$(dirname "$0")/../.." || exit 2
 source testbench/sim_tools/env.sh
 mkdir -p work
 all=0
-if [ $# -eq 0 ]; then
+if [ $# -eq 0 ] || [ "$1" = "all" ]; then
     all=1
     set -- $(for f in testbench/hdl/*_tb.v; do head -n 1 "$f" | grep -q "(cosim)" || echo "$f"; done | sed 's#testbench/hdl/##; s#_tb\.v##')
 fi
@@ -35,9 +35,10 @@ for t in "$@"; do
     echo "$out" | grep -E "^(PASS|FAIL) " | tail -n 1 | grep -q "^PASS ${t}_tb " || fail=1
 done
 if [ $all -eq 1 ]; then
-    # system_tb lần 2 với firmware polling (USE_IRQ = 0, chép từ firmware/main.s): +poll nới cửa sổ giờ $R
-    sed 's/^\( *\.eqv  *USE_IRQ  *\)1/\10/' firmware/main.s > work/main_poll.s
-    if grep -q '^ *\.eqv  *USE_IRQ  *0' work/main_poll.s && python testbench/sim_tools/fw_build.py work/main_poll.s work/system_poll.hex > /dev/null; then
+    # system_tb lần 2 với firmware polling (USE_IRQ = 0, chép từ firmware/def.inc & main.s): +poll nới cửa sổ giờ $R
+    sed 's/^\( *\.eqv  *USE_IRQ  *\)1/\10/' firmware/def.inc > work/def_poll.inc
+    sed 's#\.include *"firmware/def\.inc"#.include "work/def_poll.inc"#' firmware/main.s > work/main_poll.s
+    if grep -q '^ *\.eqv  *USE_IRQ  *0' work/def_poll.inc && python testbench/sim_tools/fw_build.py work/main_poll.s work/system_poll.hex > /dev/null; then
         out=$(vvp -n work/system_tb.vvp +imem=work/system_poll.hex +poll | grep -E "^(PASS|FAIL) system_tb" | tail -n 1)
         echo "${out/system_tb/system_tb (USE_IRQ = 0)}"
         echo "$out" | grep -q "^PASS system_tb " || fail=1

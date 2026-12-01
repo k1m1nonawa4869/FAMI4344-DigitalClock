@@ -24,9 +24,12 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-TOOLS_DIR = os.path.dirname(HERE)
-ROOT = os.path.dirname(TOOLS_DIR)
-sys.path.insert(0, TOOLS_DIR)
+TB_DIR = os.path.dirname(HERE)
+TOOLS_DIR = os.path.join(TB_DIR, "sim_tools")
+ROOT = os.path.dirname(TB_DIR)
+for _p in (os.path.join(ROOT, "tools"), TOOLS_DIR):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 from test_iss import sync_cal  # noqa: E402
 
 K = 1000                                            # ms mô phỏng; sai số đo ≤ 1 chu kỳ / (K·50 000) = 0,02 ppm

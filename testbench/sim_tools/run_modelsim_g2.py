@@ -56,7 +56,7 @@ def main():
             r = run(cmd)
             if r.returncode != 0:
                 sys.exit("FAIL modelsim vlib/vmap\n" + r.stdout + r.stderr)
-    srcs = sorted(glob.glob(os.path.join(ROOT, "src", "*.v"))) + [os.path.join(ROOT, "tb", "cpu_pipe_tb.v")]
+    srcs = sorted(glob.glob(os.path.join(ROOT, "source", "*.v"))) + [os.path.join(ROOT, "testbench", "hdl", "cpu_pipe_tb.v")]
     r = run([VLOG, "-work", LIB, "-quiet"] + [s.replace("\\", "/") for s in srcs])
     if r.returncode != 0 or "Error" in r.stdout:
         sys.exit("FAIL modelsim vlog\n" + r.stdout + r.stderr)

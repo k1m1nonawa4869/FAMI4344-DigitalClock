@@ -55,8 +55,8 @@ def main():
     else:
         print("[!] Canh bao: Khong tim thay work/wave_pipeline.vcd")
 
-    # Danh sách tất cả file Verilog trong src/ được expand bằng Python (tương thích Windows cmd)
-    all_srcs = " ".join([f.replace("\\", "/") for f in sorted(glob.glob(os.path.join(REPO_ROOT, "src", "*.v")))])
+    # Danh sách tất cả file Verilog trong source/ được expand bằng Python (tương thích Windows cmd)
+    all_srcs = " ".join([f.replace("\\", "/") for f in sorted(glob.glob(os.path.join(REPO_ROOT, "source", "*.v")))])
 
     # ------------------------------------------------------------------------
     # 2. TẠO SÓNG THỰC NGHIỆM E3: work/wave_e3_capture.vcd (Chốt Lap 0-ns)

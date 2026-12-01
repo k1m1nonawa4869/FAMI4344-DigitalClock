@@ -25,8 +25,9 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-TOOLS_DIR = os.path.dirname(HERE)
-ROOT = os.path.dirname(TOOLS_DIR)
+TB_DIR = os.path.dirname(HERE)
+TOOLS_DIR = os.path.join(TB_DIR, "sim_tools")
+ROOT = os.path.dirname(TB_DIR)
 OUT = os.path.join(ROOT, "work", "exp_e3")
 DS = (2, 100, 1526)
 MODES = ("poll", "irq")
@@ -35,7 +36,7 @@ MODES = ("poll", "irq")
 def run(args):
     mode, d, n = args
     src = os.path.join(OUT, "e3_%s_%d.s" % (mode, d))
-    text = open(os.path.join(ROOT, "fw", "exp", "e3_%s.s" % mode), encoding="utf-8").read()
+    text = open(os.path.join(ROOT, "testbench", "programs", "exp", "e3_%s.s" % mode), encoding="utf-8").read()
     text, k = re.subn(r"(\.eqv\s+D_VAL\s+)\d+", r"\g<1>%d" % d, text)
     assert k == 1
     open(src, "w", encoding="utf-8").write(text)

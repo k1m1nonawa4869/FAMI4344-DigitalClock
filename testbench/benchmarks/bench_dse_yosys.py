@@ -30,7 +30,7 @@ def run_dse_and_yosys():
     os.makedirs(WORK_DIR, exist_ok=True)
 
     fmt_hex = os.path.join(WORK_DIR, "fmt_bench.hex")
-    res = asm.assemble_file(os.path.join(ROOT, "fw", "fmt.s"), 11)
+    res = asm.assemble_file(os.path.join(ROOT, "firmware", "fmt.s"), 11)
     asm.write_hex(fmt_hex, res["imem"])
 
     vvp_seq = os.path.join(WORK_DIR, "fmt_bench_seq.vvp")
@@ -55,7 +55,7 @@ def run_dse_and_yosys():
 
     main_hex = os.path.join(WORK_DIR, "main.hex")
     if not os.path.exists(main_hex):
-        fw_res = asm.assemble_file(os.path.join(ROOT, "fw", "main.s"), 11)
+        fw_res = asm.assemble_file(os.path.join(ROOT, "firmware", "main.s"), 11)
         asm.write_hex(main_hex, fw_res["imem"])
 
     latest_src_m = max(os.path.getmtime(p) for p in _srcs())

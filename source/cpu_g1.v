@@ -336,8 +336,9 @@ module cpu_g1 #(
                     started   <= 1'b0;
                 end else if (!stall) begin
                     pc <= next_pc;
-                    if (cp0_op == 2'b01 && f_rd == 5'd12) status <= rt_v[1:0]; // Lệnh mtc0 Status
-                    if (cp0_op == 2'b10)                  status[1] <= 1'b0;   // Lệnh eret xóa cờ EXL
+                    if (cp0_op == 2'b01 && f_rd == 5'd12) status <= rt_v[1:0];          // Lệnh mtc0 Status
+                    if (cp0_op == 2'b01 && f_rd == 5'd14) epc    <= {rt_v[31:2], 2'b00}; // Lệnh mtc0 EPC
+                    if (cp0_op == 2'b10)                  status[1] <= 1'b0;             // Lệnh eret xóa cờ EXL
                     started <= 1'b0;
                 end else begin
                     started <= 1'b1; // Đang stall lệnh đa chu kỳ

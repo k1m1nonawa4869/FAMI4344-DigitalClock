@@ -83,7 +83,7 @@ def _srcs():
 
 def _helpers():
     """Trả về các tệp trợ giúp mô phỏng trong `testbench/hdl/` (loại trừ `*_tb.v`)."""
-    return sorted(f for f in glob.glob(os.path.join(ROOT, "tb", "*.v")) if not f.endswith("_tb.v"))
+    return sorted(f for f in glob.glob(os.path.join(ROOT, "testbench", "hdl", "*.v")) if not f.endswith("_tb.v"))
 
 
 def _sh(cmd, check=True):

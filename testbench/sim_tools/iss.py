@@ -426,7 +426,11 @@ def load_hex(path):
 def load_prog(path, aw=10):
     """`.s` → dịch bằng asm.py; còn lại đọc như .hex. → (imem, dmem hoặc None)."""
     if path.endswith(".s"):
-        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        here = os.path.dirname(os.path.abspath(__file__))
+        tools_dir = os.path.join(os.path.dirname(os.path.dirname(here)), "tools")
+        for p in (tools_dir, here):
+            if p not in sys.path:
+                sys.path.insert(0, p)
         import asm
         r = asm.assemble_file(path, aw)
         return r["imem"], r["dmem"]

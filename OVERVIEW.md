@@ -39,8 +39,8 @@ Trên đường ống 5 tầng **G2**, hiệu năng thực tế chịu ảnh hư
 
 ### 2.2. Số học phần cứng: Bù 2, Chia khôi phục (`muldiv.v`) & Double-Dabble (`bcd_unit.v`)
 
-- **ALU 32-bit (`alu.v`):** Tổ hợp cộng/trừ bù 2, dịch logic/số học, so sánh `slt`/`sltu` không lỗi tràn (`ovf = (a[31]==~b[31]) && (res[31]!=a[31])`). Vai trò thực tế của `mul`/`div`: `mult` phục vụ tính hệ số `CAL` ($1\text{ ppm} = 3\,276{,}8$ tại $G_N = 50\,000$), đổi giờ/phút/giây sang mili-giây ở `SET`; `div` tách số dư tuần/thứ ISO (`day % 7`), năm nhuận và chia khung thời gian.
-- **Chia khôi phục 33 chu kỳ:** Thực hiện phép chia 32-bit không dấu trong 32 bước dịch--trừ--khôi phục (cộng 1 chu kỳ chốt đầu ra), ghi thương vào `LO` và số dư vào `HI`.
+- **ALU 32-bit (`alu.v`):** Tổ hợp cộng/trừ bù 2, dịch logic/số học (`sll`, `sra`), so sánh có dấu `slt`/`slti` không lỗi tràn (`lt = (a[31] != b[31]) ? a[31] : diff[31]`). Vai trò thực tế của `mul`/`div`: `mul` phục vụ tính hệ số `CAL` ($1\text{ ppm} = 3\,276{,}8$ tại $G_N = 50\,000$), đổi giờ/phút/giây sang mili-giây ở `SET`; `div` tách số dư tuần/thứ ISO (`day % 7`), năm nhuận và chia khung thời gian.
+- **Chia khôi phục 33 chu kỳ:** Thực hiện phép chia 32-bit **có dấu** (1 chu kỳ chốt dấu/trị tuyệt đối + 32 bước dịch--trừ--khôi phục, làm tròn về 0, dư cùng dấu số bị chia), ghi thương vào `LO` và số dư vào `HI`.
 - **Double-Dabble 27 chu kỳ (`bcd_unit.v`):** Chuyển số nhị phân 27-bit (`0..99,999,999`) thành 8 chữ số thập phân BCD mà không cần phép chia liên tiếp cho 10 ở tầng phần mềm (`add3` mỗi nibble $\ge 5$ trước khi dịch trái); hỗ trợ cấu hình tổ hợp 1 chu kỳ qua tham số `G_BCD_COMB = 1`.
 - **Quá giờ âm bù hai (`countdown_core.v`):** Khi đếm lùi vượt mốc `0` ở chế độ `Overtime`, thanh ghi giữ trực tiếp số nguyên có dấu 32-bit âm để firmware hiển thị `-H:MM:SS` hoặc `-S.cc`.
 
@@ -77,7 +77,7 @@ Trên đường ống 5 tầng **G2**, hiệu năng thực tế chịu ảnh hư
 |  +-----------------------+                              |  v                 |
 |                                               +----------------------------+ |
 |                                               | Phân tán Bus MMIO (OR-Mux) | |
-|                                               | 0xFFFF0000 .. 0xFFFF0098   | |
+|                                               | 0xFFFFFF00 .. 0xFFFFFF98   | |
 |                                               +----------------------------+ |
 |     |             |             |               |            |          |    |
 |     v             v             v               v            v          v    |
@@ -88,9 +88,9 @@ Trên đường ống 5 tầng **G2**, hiệu năng thực tế chịu ảnh hư
 +==============================================================================+
 ```
 
-### 3.2. Bản đồ thanh ghi MMIO (`firmware/mmio.inc`, `0xFFFF0000..0xFFFF0098`)
+### 3.2. Bản đồ thanh ghi MMIO (`firmware/mmio.inc`, `0xFFFFFF00..0xFFFFFF98`)
 
-Mọi thanh ghi nằm ở offset dương `0x00..0x98` kể từ `0xFFFF0000`, đồng thời có bí danh offset âm `-256..-104($zero)` để truy xuất trong **1 lệnh `lw`/`sw` duy nhất**:
+Cả hai lõi CPU giải mã trực tiếp `in_mmio = (maddr[31:8] == 24'hFFFFFF)`: mọi thanh ghi nằm ở `0xFFFFFF00..0xFFFFFF98` (offset `0x00..0x98`) và truy xuất trong **1 lệnh `lw`/`sw` duy nhất** qua bí danh offset âm `-256..-104($zero)`:
 
 | Offset | Bí danh `$zero` | Tên thanh ghi | Quyền | Mô tả phần cứng |
 | :--- | :---: | :--- | :---: | :--- |
@@ -110,11 +110,11 @@ Mọi thanh ghi nằm ở offset dương `0x00..0x98` kể từ `0xFFFF0000`, đ
 
 ### 3.3. Tập 28 lệnh hỗ trợ (`source/control.v`, `tools/asm.py`)
 
-- **Nhóm R-type ALU & dịch (12 lệnh):** `addu`, `subu`, `and`, `or`, `xor`, `nor`, `slt`, `sltu`, `sll`, `srl`, `sra` (và `nop = 0x00000000`).
-- **Nhóm I-type số học, logic & hằng cao (5 lệnh):** `addiu`, `andi`, `ori`, `xori`, `lui`.
+- **Nhóm R-type ALU & dịch (8 lệnh):** `addu`, `subu`, `and`, `or`, `xor`, `slt`, `sll` (`nop = sll $0,$0,0`), `sra`.
+- **Nhóm I-type số học, logic & hằng cao (5 lệnh):** `addiu`, `slti`, `andi`, `ori`, `lui`.
 - **Nhóm đọc/ghi bộ nhớ & MMIO (2 lệnh):** `lw`, `sw`.
 - **Nhóm rẽ nhánh & nhảy (5 lệnh):** `beq`, `bne`, `j`, `jal`, `jr`.
-- **Nhóm đặc thù WatchChip & Coprocessor 0 (4 nhóm):** `mul`, `div`/`mflo`/`mfhi`, `bcd` (`opcode = 0x1C, funct = 0x04`) và `mfc0`/`mtc0`/`eret` (`opcode = 0x10`).
+- **Nhóm nhân/chia, BCD & Coprocessor 0 (8 lệnh):** `mul` (`0x1C/0x02`), `div` (`0x00/0x1A`), `mfhi`, `mflo`, `bcd` (`opcode = 0x1C, funct = 0x10`), và `mfc0`, `mtc0`, `eret` (`opcode = 0x10`).
 
 ---
 
@@ -148,8 +148,8 @@ Toàn bộ phần mềm nhúng gồm 12 tệp hợp ngữ trong `firmware/` chi�
 | **Kiểm thử đơn vị & bus (28 bài)** | `run_unit.sh all` | **100% PASS** (`alu`: 4\,200, `muldiv`: 5\,806, `bcd`: 112\,537, `control`: 82\,646, `hazard`: 200\,007, `seg7`: 25\,362...) |
 | **Đồng mô phỏng 3 bên & Đột biến** | `cosim_iss.py`, `cosim_mars.py`, ModelSim | `cosim_iss 25` (cả 6 kịch bản SoC), `cosim_mars 19`, 9/9 bài hazard khớp ModelSim, bắt 3/3 đột biến ngắt |
 | **Toàn hệ thống 5 chế độ** | `testbench/hdl/system_tb.v` | **PASS `system_tb 663`** (cả lõi G1 và G2, 2\,045/2\,048 word IMEM) |
-| **Hiệu năng G1 vs G2 (CPI/Amdahl)** | `testbench/benchmarks/cpi.py` | G1: `CPI = 1,497` (`25 MHz`); G2: `CPI = 2,118` (`50 MHz`, `+41,4%` thông lượng trên full firmware; `1,229` trên clock loop) |
-| **Tổng hợp DSE (Yosys 0.66)** | `dse_report.py` (`synth_xilinx`) | SoC G1: `3\,741 LUT` / `2\,734 FF`; SoC G2: `3\,632 LUT` / `3\,192 FF`; `G_BCD_COMB=1` giảm 96,5% chu kỳ (`+237 LUT`); `G_BCD_RTC=1` giảm 97,6% tải ở 32,77 kHz (`+60 LUT`) |
+| **Hiệu năng G1 vs G2 (CPI/Amdahl)** | `testbench/benchmarks/cpi.py` | Mốc cơ sở 634 (`cpi_benchmark.json`): G1 `CPI = 1,497` (`16,70 MIPS`), G2 `CPI = 2,118` (`23,61 MIPS`, `+41,4%`); bản 663: G1 `1,536`, G2 `2,151` (`+42,8%`) |
+| **Tổng hợp DSE (Yosys 0.66)** | `dse_report.py` (`synth_xilinx`) | SoC G1: `3\,741 LUT` / `2\,734 FF`; SoC G2: `3\,632 LUT` / `3\,192 FF`; `G_BCD_COMB=1` giảm `fmt.s` `162→135` cyc (`-16,7%`, riêng lệnh `bcd` `28→1`, `+237 LUT`); `G_BCD_RTC=1` giảm `224→24` cyc (`-89,3%`, tải `73,2%` @ 32,77 kHz, `+60 LUT`) |
 | **Thí nghiệm E1'–E4'** | `exp_cal_tb.v`, `exp_e3_tb.v`, `exp_e4_tb.v` | **E1'–E2':** bù trôi còn $\le 0{,}10\text{ ppm}$, khớp 0 cyc lệch; **E3:** Capture `0 ns` trên `360/360` lần bấm (so với TB `768,5 µs` polling); **E4':** `0,000%` bóng ma với `G_BLANK = 100` (`2 µs`) |
 
 > **Giới hạn đánh giá trung thực:** Toàn bộ thiết kế được kiểm chứng ở mức mô phỏng hành vi RTL (`Icarus Verilog`, `ModelSim`, `Python ISS`, `MARS 4.5`) và tổng hợp ước lượng phần tử Xilinx 7-Series qua `Yosys 0.66`; chưa nạp trên bo mạch FPGA vật lý nên không công bố $F_{\max}$ sau Place-and-Route.

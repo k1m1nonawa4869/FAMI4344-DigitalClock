@@ -23,7 +23,12 @@ import os
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-CHARS = "0123456789AbCdEFHLnoPrStU- MWG"
+_TOOLS_DIR = os.path.join(ROOT, "tools")
+if _TOOLS_DIR not in sys.path:
+    sys.path.insert(0, _TOOLS_DIR)
+import seg7_codec  # noqa: E402
+
+CHARS = seg7_codec.CHARS
 # ảnh tồn tại < TEAR_MS là "xé hình": firmware đang ghi dở 8 ô thì bộ quét chụp đúng 1 vòng
 # (mô phỏng: 1 vòng = 40 × 8 chu kỳ = 6,4 ms theo G_N = 50; chip thật 8 ms, mắt không thấy).
 # Ảnh thật đổi chậm nhất 250 ms (nháy) nên ngưỡng 10 ms tách được. Chế độ chữ đánh dấu, GIF/PNG bỏ qua.
@@ -69,113 +74,17 @@ def load(path):
 
 def _detect_chess(c, dp):
     """Xác định khung hình 8 chữ số có phải chế độ đồng hồ cờ vua kép (Left | Right) hay không."""
-    is_ampm = (c[0] in ('A', 'P') and c[1] == 'M') or (c[0] == ' ' and c[1] in ('A', 'P'))
-    is_date = dp[1] and dp[3] and not dp[5] and not dp[7] and "".join(c[4:]).isdigit() and len("".join(c[4:])) == 4
-    is_time24 = dp[1] and dp[3] and dp[5] and not dp[7] and all(x.isdigit() for x in c)
-    # Stopwatch / Timer single live clock: dp[2] và dp[4] bật
-    is_live_clock = dp[2] and dp[4] and "".join(c[1:]).isdigit()
-    # Chess Clock: cả 2 đồng hồ đấu thủ đều gồm 4 chữ số độc lập (hoặc dấu trừ ở đầu)
-    is_left_chess = (c[0] == '-' and "".join(c[1:4]).isdigit()) or "".join(c[0:4]).isdigit()
-    is_right_chess = (c[4] == '-' and "".join(c[5:8]).isdigit()) or "".join(c[4:8]).isdigit()
-    return (
-        not is_ampm
-        and not is_date
-        and not is_time24
-        and not is_live_clock
-        and is_left_chess
-        and is_right_chess
-        and (dp[1] or dp[3])
-        and (dp[5] or dp[7])
-    )
+    return seg7_codec.detect_chess(c, dp)
 
 
-def text(segs, tab):
+def text(segs, tab=None):
     """Giải mã một khung hình LED 7 đoạn sang chuỗi văn bản ngắn gọn khớp chế độ đồng hồ."""
-    if len(segs) != 8:
-        out = ""
-        for s in segs:
-            out += tab.get(s & 0x7F, "?") + ("." if s & 0x80 else "")
-        return out
-
-    c = [tab.get(s & 0x7F, "?") for s in segs]
-    dp = [(s & 0x80) != 0 for s in segs]
-
-    # 1. Nhận diện chế độ Chess Clock (Left | Right)
-    if _detect_chess(c, dp):
-        # Bên Trái: nếu có chấm ở dp[1] và không có dp[3] -> MM:SS; nếu dp[3] bật -> SS.cs
-        if dp[1] and not dp[3]:
-            left_str = f"{c[0]}{c[1]}:{c[2]}{c[3]}"
-        elif dp[1] and dp[3]:
-            left_str = f"{c[0]}{c[1]}.{c[2]}{c[3]}."
-        elif dp[3]:
-            left_str = f"{c[0]}{c[1]}.{c[2]}{c[3]}"
-        else:
-            left_str = f"{c[0]}{c[1]}{c[2]}{c[3]}"
-
-        # Bên Phải: tương tự
-        if dp[5] and not dp[7]:
-            right_str = f"{c[4]}{c[5]}:{c[6]}{c[7]}"
-        elif dp[5] and dp[7]:
-            right_str = f"{c[4]}{c[5]}.{c[6]}{c[7]}."
-        elif dp[7]:
-            right_str = f"{c[4]}{c[5]}.{c[6]}{c[7]}"
-        else:
-            right_str = f"{c[4]}{c[5]}{c[6]}{c[7]}"
-
-        return f"{left_str} | {right_str}"
-
-    # 2. Nhận diện chế độ 99 Laps Stopwatch: [L##] MM:SS.cc
-    if c[0].isdigit() and c[1].isdigit() and dp[3] and dp[5] and not dp[0] and not dp[1]:
-        return f"[{c[0]}{c[1]}] {c[2]}{c[3]}:{c[4]}{c[5]}.{c[6]}{c[7]}"
-
-    # 3. Nhận diện chế độ 12H AM/PM: AM 10:25:30
-    if (c[0] in ('A', 'P') and c[1] == 'M') or (c[0] == ' ' and c[1] in ('A', 'P')):
-        prefix = f"{c[0]}{c[1]} "
-        sep1 = ":" if dp[3] else " "
-        sep2 = ":" if dp[5] else " "
-        return f"{prefix}{c[2]}{c[3]}{sep1}{c[4]}{c[5]}{sep2}{c[6]}{c[7]}"
-
-    # 4. Nhận diện chế độ 24H + CS hoặc HH:MM:SS.cs
-    if dp[1] and dp[3] and dp[5]:
-        return f"{c[0]}{c[1]}:{c[2]}{c[3]}:{c[4]}{c[5]}.{c[6]}{c[7]}"
-
-    # 5. Nhận diện chế độ H:MM:SS.mmm (Stopwatch / Timer single live)
-    # c[0] = H hoặc ' ' hoặc '-', c[1..2] = MM, c[3..4] = SS, c[5..7] = mmm (dp ở vị trí index 2 và 4 từ trái qua)
-    if dp[2] and dp[4] and not dp[0] and not dp[1] and not dp[3] and not dp[5] and not dp[6] and not dp[7]:
-        if "".join(c[1:]).isdigit():
-            sep_h = ":" if c[0].isdigit() else " "
-            return f"{c[0]}{sep_h}{c[1]}{c[2]}:{c[3]}{c[4]}.{c[5]}{c[6]}{c[7]}"
-
-    # Mặc định ghép chuỗi nối tiếp
-    out = ""
-    for s in segs:
-        out += tab.get(s & 0x7F, "?") + ("." if s & 0x80 else "")
-    return out
+    return seg7_codec.text(segs, tab=tab or seg_table())
 
 
 def big(segs, tab=None):
     """Vẽ chữ số 7 đoạn cỡ lớn bằng ký tự ASCII (3 dòng), chèn vách ngăn | khi ở chế độ Chess Clock."""
-    rows = ["", "", ""]
-    n = len(segs)
-    is_chess = False
-    if n == 8:
-        if tab is None:
-            tab = seg_table()
-        chars = [tab.get(s & 0x7F, "?") for s in segs]
-        dp = [(s & 0x80) != 0 for s in segs]
-        is_chess = _detect_chess(chars, dp)
-
-    for k, s in enumerate(segs):
-        sa, sb, sc, sd, se, sf, sg = ((s >> i) & 1 for i in range(7))
-        rows[0] += " " + ("_" if sa else " ") + "  "
-        rows[1] += ("|" if sf else " ") + ("_" if sg else " ") + ("|" if sb else " ") + " "
-        rows[2] += ("|" if se else " ") + ("_" if sd else " ") + ("|" if sc else " ") + ("." if s & 0x80 else " ")
-        # Chèn vách ngăn | nổi bật giữa Left Clock (D4) và Right Clock (D3)
-        if is_chess and k == 3:
-            rows[0] += "   |   "
-            rows[1] += "   |   "
-            rows[2] += "   |   "
-    return "\n".join(rows)
+    return seg7_codec.big(segs, tab=tab or seg_table())
 
 
 def draw(segs, scale=6):
@@ -213,6 +122,8 @@ def main():
     ap.add_argument("--png")
     ap.add_argument("--speed", type=float, default=1.0, help="1 = thời gian thật mô phỏng")
     a = ap.parse_args()
+    if a.speed <= 0:
+        sys.exit("--speed phai > 0")
     frames = load(a.log)
     if not frames:
         sys.exit("log rong")

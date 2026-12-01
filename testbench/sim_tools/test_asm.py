@@ -95,8 +95,10 @@ def mars_words(src, tmp, mc="CompactTextAtZero"):
 
 
 @need_mars
-@pytest.mark.parametrize("src", sorted(glob.glob(os.path.join(ROOT, "fw", "**", "*.s"), recursive=True)
-                                       + ["LI_EDGE"]))
+@pytest.mark.parametrize("src", sorted(
+    [os.path.join(ROOT, "firmware", "fmt.s")]
+    + glob.glob(os.path.join(ROOT, "testbench", "programs", "**", "*.s"), recursive=True)
+    + ["LI_EDGE"]))
 def test_b1_2_same_as_mars(src, tmp_path):
     if os.path.basename(src) == "all28.s":
         pytest.skip("all28.s co la/b (khac MARS co chu dich, isa-spec §7) — da so tay o B1-1")

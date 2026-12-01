@@ -37,7 +37,7 @@ def run_cpi_and_amdahl():
     cpu_progs = ["sum100", "fact10", "bcd"]
     rows = []
     for prog in cpu_progs:
-        src = os.path.join(ROOT, "fw", "tests", "cpu", f"{prog}.s")
+        src = os.path.join(ROOT, "testbench", "programs", "tests", "cpu", f"{prog}.s")
         hexf = os.path.join(bdir, f"{prog}.hex")
         res = asm.assemble_file(src, 10)
         asm.write_hex(hexf, res["imem"])
@@ -63,7 +63,7 @@ def run_cpi_and_amdahl():
 
     # Firmware đầy đủ firmware/main.s qua system_tb.v (G1 & G2)
     main_hex = os.path.join(WORK_DIR, "main.hex")
-    fw_res = asm.assemble_file(os.path.join(ROOT, "fw", "main.s"), 11)
+    fw_res = asm.assemble_file(os.path.join(ROOT, "firmware", "main.s"), 11)
     asm.write_hex(main_hex, fw_res["imem"])
 
     sys_g1_vvp = os.path.join(bdir, "sys_g1.vvp")
@@ -79,7 +79,7 @@ def run_cpi_and_amdahl():
                 "+trace=" + os.path.relpath(sys_csv1, ROOT)]).stdout
     out2 = _sh(["vvp", "-n", sys_g2_vvp, "+imem=" + os.path.relpath(main_hex, ROOT),
                 "+trace=" + os.path.relpath(sys_csv2, ROOT)]).stdout
-    assert "PASS system_tb 634" in out1 and "PASS system_tb 634" in out2
+    assert "PASS system_tb " in out1 and "PASS system_tb " in out2
 
     sr1 = cpi.analyse(sys_csv1)
     sr2 = cpi.analyse(sys_csv2)

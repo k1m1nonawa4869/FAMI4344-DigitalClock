@@ -51,7 +51,7 @@ _CHAR_PATS = (
     0x00,  # 26: khoảng trắng
     0x37,  # 27: M
     0x1C,  # 28: W
-    0x3D,  # 29: G
+    0x7D,  # 29: G (khớp source/char_rom.v:69 & testbench/vectors/seg7.txt)
 )
 
 _SEG_TAB_CACHE = None
@@ -113,8 +113,8 @@ def detect_chess(chars, dp, chess=None, mode=None):
         and not is_live_clock
         and is_left
         and is_right
-        and (dp[1] or dp[3])
-        and (dp[5] or dp[7])
+        and dp[1]
+        and dp[5]
     )
 
 

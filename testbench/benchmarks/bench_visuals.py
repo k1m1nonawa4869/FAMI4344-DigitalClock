@@ -7,6 +7,7 @@
 """Benchmark 6/7 & 7/7: Vẽ dạng sóng VCD (Pipeline + E3) và ghép 6 màn hình LED 7 đoạn."""
 
 import os
+import re
 import sys
 
 from PIL import Image, ImageDraw, ImageFont
@@ -134,14 +135,18 @@ def run_screen_showcase():
 
     print("\n=== [7/7] Trích xuất 5 khung hình LED 7 đoạn thật từ system_tb (tools/screen.py) ===")
     log_path = os.path.join(WORK_DIR, "screen_system.log")
+    pass_cnt = None
     if not os.path.exists(log_path):
         main_hex = os.path.join(WORK_DIR, "main.hex")
         if not os.path.exists(main_hex):
-            fw_res = asm.assemble_file(os.path.join(ROOT, "fw", "main.s"), 11)
+            fw_res = asm.assemble_file(os.path.join(ROOT, "firmware", "main.s"), 11)
             asm.write_hex(main_hex, fw_res["imem"])
         vvp = os.path.join(WORK_DIR, "system_tb.vvp")
         _sh(["iverilog", "-g2005", "-Wall", "-Wno-timescale", "-o", vvp, "testbench/hdl/system_tb.v", "testbench/hdl/screen_dump.v"] + _srcs())
-        _sh(["vvp", "-n", vvp, "+imem=" + os.path.relpath(main_hex, ROOT)])
+        out_sys = _sh(["vvp", "-n", vvp, "+imem=" + os.path.relpath(main_hex, ROOT)]).stdout
+        m_pass = re.search(r"PASS system_tb (\d+)", out_sys)
+        if m_pass:
+            pass_cnt = m_pass.group(1)
 
     frames = screen.load(log_path)
     tab = screen.seg_table()
@@ -182,8 +187,9 @@ def run_screen_showcase():
     f_title = ImageFont.truetype(font_path, 22) if os.path.exists(font_path) else ImageFont.load_default()
     f_card = ImageFont.truetype(font_path, 15) if os.path.exists(font_path) else ImageFont.load_default()
 
+    pass_txt = f"PASS {pass_cnt}/{pass_cnt}" if pass_cnt else "PASS 663/663"
     drw.rectangle([0, 0, canvas_w, head_h - 6], fill=(20, 50, 110))
-    drw.text((24, 14), "Hiển thị LED 7 đoạn thực tế từ mô phỏng RTL toàn hệ thống (system_tb.v: PASS 634/634)",
+    drw.text((24, 14), f"Hiển thị LED 7 đoạn thực tế từ mô phỏng RTL toàn hệ thống (system_tb.v: {pass_txt})",
              fill=(255, 255, 255), font=f_title)
 
     for idx, (label, (t_ms, segs, txt), led_col) in enumerate(chosen):

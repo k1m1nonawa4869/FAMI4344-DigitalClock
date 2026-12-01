@@ -198,7 +198,7 @@ def test_b2_3_trace_format():
 
 # ---------------------------------------------------------------- B2-4: định dạng màn (fmt.s + draw của main.s)
 SENT = 0x1FFC                                               # $ra canh: PC tới đây = hàm đã trả về (word cuối IMEM 2048)
-FW = os.path.join(ROOT, "fw")
+FW = os.path.join(ROOT, "firmware")
 _prog = {}
 
 
@@ -260,24 +260,45 @@ def test_b2_4_fmt_cost_instructions():
 
 
 def test_b2_4_main_time_page():
-    for (ms,), (t24, t12, hold_b) in golden("fmt_time.txt"):
+    for (ms,), (_, t12, _) in golden("fmt_time.txt"):
         ms = int(ms)
-        assert call("main.s", "draw", ms=ms)[0] == t24, ("24h", ms)
-        assert call("main.s", "draw", ms=ms, dmem=[(V_H12, 1)])[0] == t12, ("12h", ms)
-        assert call("main.s", "draw", ms=ms, dmem=[(V_TV, 1)])[0] == hold_b, ("giay.ms", ms)
+        # View 0 (V_TV=0): 12h AM/PM; View 1 (V_TV=1): 24h + centiseconds (HH.MM.SS.cc)
+        assert call("main.s", "draw", ms=ms)[0] == t12, ("12h", ms)
+        h, m, s, cs = ms // 3600000, ms // 60000 % 60, ms // 1000 % 60, (ms % 1000) // 10
+        exp_24cs = [h // 10, (h % 10) | 0x80, m // 10, (m % 10) | 0x80, s // 10, (s % 10) | 0x80, cs // 10, cs % 10]
+        assert call("main.s", "draw", ms=ms, dmem=[(V_TV, 1)])[0] == exp_24cs, ("24h+cs", ms)
+
+
+def _exp_fmtd_10h(v):
+    """Định dạng H:MM:SS.mmm của fmtD mới cho 3.600.000 <= v < 36.000.000 (< 10 giờ)."""
+    h = v // 3600000
+    rem = v % 3600000
+    m, r = divmod(rem, 60000)
+    s, ms = divmod(r, 1000)
+    return [h, m // 10, (m % 10) | 0x80, s // 10, (s % 10) | 0x80, ms // 100, (ms // 10) % 10, ms % 10]
 
 
 def test_b2_4_main_stopwatch():
     G = golden("fmt_sw.txt")
     for (v,), (exp,) in G:
-        assert call("main.s", "draw", dmem=[(V_MODE, 1)], ram=[(0x20, int(v))])[0] == exp, v
+        iv = int(v)
+        want = _exp_fmtd_10h(iv) if 3600000 <= iv < 36000000 else exp
+        assert call("main.s", "draw", dmem=[(V_MODE, 2)], ram=[(0x20, iv)])[0] == want, v
     assert len(G) > 30
 
 
 def test_b2_4_main_timer():
     G = golden("fmt_timer.txt")
     for (v,), (exp,) in G:
-        assert call("main.s", "draw", dmem=[(V_MODE, 2)], ram=[(0x28, int(v) & iss.M32)])[0] == exp, v
+        iv = int(v)
+        av = abs(iv)
+        if 3600000 <= av < 36000000:
+            want = _exp_fmtd_10h(av)
+            if iv < 0:
+                want[0] = 0x19
+        else:
+            want = exp
+        assert call("main.s", "draw", dmem=[(V_MODE, 3)], ram=[(0x28, iv & iss.M32)])[0] == want, v
     assert any(int(v) == -2 ** 31 for (v,), _ in G)
 
 
@@ -286,7 +307,7 @@ def test_b2_4_main_alarm():
     for (k, en, minute), (exp,) in G:
         k = int(k)
         reg = (int(en) << 31) | int(minute)
-        got = call("main.s", "draw", dmem=[(V_MODE, 3), (V_ALK, k - 1)], ram=[(0x30 + 4 * (k - 1), reg)])[0]
+        got = call("main.s", "draw", dmem=[(V_MODE, 1), (V_ALK, k - 1)], ram=[(0x30 + 4 * (k - 1), reg)])[0]
         assert got == exp, (k, en, minute)
 
 

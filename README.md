@@ -100,6 +100,6 @@ python testbench/benchmarks/run_all.py --all
 
 ## Tài liệu kỹ thuật chuyên sâu
 
-Toàn bộ phần **cơ sở lý thuyết & công thức toán học (Iron Law, Amdahl, chia khôi phục, Double-Dabble, pipeline G2 & `G_BYPASS`, NCO bù trôi ppm, chống bóng ma `2 µs`)**, **bản đồ thanh ghi MMIO (`0xFFFF0000..98`)**, **tập 28 lệnh MIPS32**, **kiến trúc firmware & đồng bộ UART cục bộ**, **bảng kết quả hồi quy / DSE Yosys 0.66**, và **phân công nhóm (`TV1..TV5`)** được trình bày đầy đủ tại:
+Toàn bộ phần **cơ sở lý thuyết & công thức toán học (Iron Law, Amdahl, chia khôi phục, Double-Dabble, pipeline G2 & `G_BYPASS`, NCO bù trôi ppm, chống bóng ma `2 µs`)**, **bản đồ thanh ghi MMIO (`0xFFFFFF00..98`, bí danh `-256..-104($zero)`)**, **tập 28 lệnh MIPS32**, **kiến trúc firmware & đồng bộ UART cục bộ**, **bảng kết quả hồi quy / DSE Yosys 0.66**, và **phân công nhóm (`TV1..TV5`)** được trình bày đầy đủ tại:
 
 👉 **[OVERVIEW.md — Tài liệu Kiến trúc, Lý thuyết & Kết quả Định lượng](OVERVIEW.md)**
